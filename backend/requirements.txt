@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+asyncpg
+pydantic
+pandas
+lightgbm
+scikit-learn
+python-multipart
+httpx
