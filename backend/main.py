@@ -6,10 +6,7 @@ from backend.app.db.session import engine, Base
 app = FastAPI(title="IPO Analytics API", version="1.0.0")
 
 # CORS Setup
-origins = [
-    "http://localhost:3000",
-    "http://localhost:3001",
-]
+origins = ["*"]
 
 app.add_middleware(
     CORSMiddleware,

@@ -8,6 +8,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 
 from backend.app.db.session import engine, Base, AsyncSessionLocal
 from backend.app.models.ipo import IPO, Subscription, Prediction
+from backend.app.services.scraper_service import get_mock_upcoming_ipos
 
 async def seed_data():
     async with engine.begin() as conn:
@@ -15,6 +16,7 @@ async def seed_data():
         await conn.run_sync(Base.metadata.create_all)
 
     async with AsyncSessionLocal() as db:
+        print("Seeding historic IPOs...")
         # 1. Tata Technologies (High Gain)
         tata = IPO(
             name="Tata Technologies",
@@ -59,7 +61,7 @@ async def seed_data():
             listing_date=date(2021, 11, 18)
         )
         db.add(paytm)
-        await db.commit() # Get ID
+        await db.commit()
         await db.refresh(paytm)
 
         paytm_sub = Subscription(
@@ -81,18 +83,11 @@ async def seed_data():
         )
         db.add(paytm_pred)
 
-        # 3. Swiggy (Hypothetical - Upcoming)
-        swiggy = IPO(
-            name="Swiggy Limited",
-            issue_size=4000,
-            offer_price_min=320,
-            offer_price_max=350,
-            open_date=date.today() + timedelta(days=5),
-            close_date=date.today() + timedelta(days=8),
-            listing_date=None
-        )
-        db.add(swiggy)
-        # No subscription/prediction yet
+        print("Seeding Upcoming IPOs...")
+        upcoming_matches = get_mock_upcoming_ipos()
+        for ipo_data in upcoming_matches:
+             new_ipo = IPO(**ipo_data)
+             db.add(new_ipo)
         
         await db.commit()
         print("Seeding Complete")
